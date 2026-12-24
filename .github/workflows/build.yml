@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o '*.zip'
+      - run: |
+          mkdir -p SkinCover/app/src/main/assets
+          curl -fL -o SkinCover/app/src/main/assets/selfie_multiclass_256x256.tflite https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle -p SkinCover assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SkinCover-apk
+          path: SkinCover/app/build/outputs/apk/debug/app-debug.apk
